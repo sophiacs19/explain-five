@@ -1,0 +1,12 @@
+{
+  "name": "explain-five-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Explain Like I'm 5 Chrome Extension",
+  "scripts": {
+    "proxy": "node proxy/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

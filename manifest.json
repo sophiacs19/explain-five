@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Explain Like I'm 5",
+  "version": "0.1.0",
+  "description": "Highlight text on any page to simplify it, add examples, and explain difficult words.",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content-script.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Explain Like I'm 5"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["bubble.css"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
