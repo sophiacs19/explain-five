@@ -8,12 +8,12 @@ Highlight text on any page, click the floating bubble, and get a simpler version
 - Selection detection on any webpage
 - Floating in-page bubble UI
 - Background service worker that calls a proxy endpoint
-- Minimal Node proxy with OpenAI support and a fallback demo mode
+- Minimal Node proxy with Gemini support and a fallback demo mode
 
 ## Run the proxy
 
-1. Copy `proxy/.env.example` to `.env` or export the variables in your shell.
-2. Set `OPENAI_API_KEY`.
+1. Copy `proxy/.env.example` to `proxy/.env` or export the variables in your shell.
+2. Set `GEMINI_API_KEY`.
 3. From this folder, run `npm run proxy`.
 
 If no API key is set, the proxy still returns a structured fallback response so the UI can be tested.

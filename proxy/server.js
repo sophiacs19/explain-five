@@ -1,9 +1,13 @@
+const fs = require("node:fs");
+const path = require("node:path");
 const http = require("node:http");
 const { URL } = require("node:url");
 
+
+
 const PORT = Number(process.env.PORT || 8787);
-const MODEL = process.env.OPENAI_MODEL || "gpt-4o-mini";
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY || "";
+const MODEL = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 
 const server = http.createServer(async (req, res) => {
   setCorsHeaders(res);
@@ -26,12 +30,12 @@ const server = http.createServer(async (req, res) => {
         return;
       }
 
-      if (!OPENAI_API_KEY) {
+      if (!GEMINI_API_KEY) {
         sendJson(res, 200, buildFallbackExplanation(text));
         return;
       }
 
-      const explanation = await explainWithOpenAI(text);
+      const explanation = await explainWithGemini(text);
       sendJson(res, 200, explanation);
       return;
     } catch (error) {
@@ -47,32 +51,39 @@ server.listen(PORT, () => {
   console.log(`Explain Like I'm 5 proxy listening on http://localhost:${PORT}`);
 });
 
-async function explainWithOpenAI(text) {
-  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+async function explainWithGemini(text) {
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_API_KEY}`, {
     method: "POST",
     headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${OPENAI_API_KEY}`
+      "Content-Type": "application/json"
     },
     body: JSON.stringify({
-      model: MODEL,
-      temperature: 0.4,
-      response_format: { type: "json_object" },
-      messages: [
-        {
-          role: "system",
-          content: [
-            "You explain complicated text to a child who is five years old.",
-            "Return strict JSON with exactly these keys: simplifiedText, examples, difficultWords.",
-            "simplifiedText must be 2 to 4 short sentences in plain language.",
-            "examples must be an array of 2 to 4 short, practical examples.",
-            "difficultWords must be an array of objects with word and meaning strings.",
-            "Do not include markdown or extra keys."
-          ].join(" ")
-        },
+      systemInstruction: {
+        parts: [
+          {
+            text: [
+              "You explain complicated text to a child who is five years old.",
+              "Return strict JSON with exactly these keys: simplifiedText, examples, difficultWords.",
+              "simplifiedText must be 2 to 4 short sentences in plain language.",
+              "examples must be an array of 2 to 4 short, practical examples.",
+              "difficultWords must be an array of objects with word and meaning strings.",
+              "Do not include markdown or extra keys."
+            ].join(" ")
+          }
+        ]
+      },
+      generationConfig: {
+        temperature: 0.4,
+        responseMimeType: "application/json"
+      },
+      contents: [
         {
           role: "user",
-          content: `Explain this text in a child-friendly way:\n\n${text}`
+          parts: [
+            {
+              text: `Explain this text in a child-friendly way:\n\n${text}`
+            }
+          ]
         }
       ]
     })
@@ -81,14 +92,17 @@ async function explainWithOpenAI(text) {
   const payload = await response.json();
 
   if (!response.ok) {
-    const message = payload && payload.error && payload.error.message ? payload.error.message : `OpenAI request failed with status ${response.status}.`;
+    const message = payload && payload.error && payload.error.message ? payload.error.message : `Gemini request failed with status ${response.status}.`;
     throw new Error(message);
   }
 
-  const content = payload && payload.choices && payload.choices[0] && payload.choices[0].message && payload.choices[0].message.content;
+  const contentParts = payload && payload.candidates && payload.candidates[0] && payload.candidates[0].content && Array.isArray(payload.candidates[0].content.parts)
+    ? payload.candidates[0].content.parts
+    : [];
+  const content = contentParts.map((part) => (part && typeof part.text === "string" ? part.text : "")).join("");
   const parsed = parseJson(content);
 
-  return normalizeExplanation(parsed, text, "openai");
+  return normalizeExplanation(parsed, text, "gemini");
 }
 
 function buildFallbackExplanation(text) {
@@ -223,3 +237,4 @@ function setCorsHeaders(res) {
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 }
+

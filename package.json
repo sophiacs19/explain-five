@@ -4,7 +4,8 @@
   "private": true,
   "description": "Explain Like I'm 5 Chrome Extension",
   "scripts": {
-    "proxy": "node proxy/server.js"
+    "proxy": "node proxy/server.js",
+    "proxy_local": "node --env-file=proxy/.env proxy/server.js"
   },
   "engines": {
     "node": ">=18"
