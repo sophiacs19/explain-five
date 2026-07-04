@@ -99,6 +99,10 @@
         return;
       }
 
+      if(state.loading) {
+        return;
+      }
+      
       state.mode = "launcher";
       state.selectionText = snapshot.text;
       state.rect = snapshot.rect;
@@ -254,13 +258,11 @@
     
     if (state.mode === "hidden") {
       layer.innerHTML = "";
-      console.debug('[explain-five] render: cleared layer (hidden mode)');
       return;
     }
 
     const position = getBubblePosition(state.rect);
     const body = renderBody();
-    console.debug('[explain-five] renderBody returned', { length: body.length, preview: body.slice(0, 100) });
 
     const html = `
       <div class="ef-shell" style="left:${position.left}px; top:${position.top}px;">
@@ -271,9 +273,7 @@
       </div>
     `;
     
-    console.debug('[explain-five] setting layer.innerHTML', { htmlLength: html.length, layer: !!layer });
     layer.innerHTML = html;
-    console.debug('[explain-five] layer.innerHTML set successfully');
   }
 
   function renderHeader() {
@@ -289,7 +289,9 @@
   }
 
   function renderBody() {
+    console.debug({ selectionText: state.selectionText.slice(0, 50) });
     if (state.mode === "launcher") {
+      console.debug('[explain-five] launcher');
       return `
         <div class="ef-launcher">
           <p class="ef-snippet">${escapeHtml(truncate(state.selectionText, 160))}</p>
@@ -299,6 +301,7 @@
     }
 
     if (state.loading) {
+      console.debug('[explain-five] loading');
       return `
         <div class="ef-panel-content">
           <div class="ef-loading">
@@ -310,6 +313,7 @@
     }
 
     if (state.error) {
+      console.debug('[explain-five] error', { error: state.error });
       return `
         <div class="ef-panel-content">
           <div class="ef-error">${escapeHtml(state.error)}</div>
@@ -319,6 +323,7 @@
     }
 
     if (!state.explanation) {
+      console.debug('[explain-five] no explanation');
       return `
         <div class="ef-panel-content">
           <p class="ef-snippet">${escapeHtml(truncate(state.selectionText, 160))}</p>
