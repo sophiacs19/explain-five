@@ -17,6 +17,32 @@
   animation: ef-rise 180ms ease-out;
 }
 
+.ef-shell--trigger {
+  width: auto;
+}
+
+.ef-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f4bc71, #ffd9a3);
+  box-shadow: 0 12px 28px rgba(16, 18, 30, 0.25);
+  color: #20160d;
+  cursor: pointer;
+  font: inherit;
+  pointer-events: auto;
+}
+
+.ef-trigger-icon {
+  font-size: 18px;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
 .ef-card {
   background: linear-gradient(180deg, rgba(15, 18, 30, 0.96), rgba(22, 26, 42, 0.96));
   border: 1px solid rgba(255, 255, 255, 0.12);

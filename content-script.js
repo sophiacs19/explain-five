@@ -173,6 +173,7 @@
 
   function handleDocumentKeyDown(event) {
     if (event.key === "Escape") {
+      clearSelection();
       hideBubble();
     }
   }
@@ -203,7 +204,22 @@
     }
 
     if (action === "dismiss") {
+      clearSelection();
       hideBubble();
+    }
+  }
+
+  function clearSelection() {
+    const selection = window.getSelection();
+
+    if (!selection) {
+      return;
+    }
+
+    if (selection.rangeCount > 0) {
+      selection.removeAllRanges();
+    } else if (typeof selection.empty === "function") {
+      selection.empty();
     }
   }
 
@@ -250,6 +266,7 @@
     state.loading = false;
     state.explanation = null;
     state.error = "";
+    clearSelection();
     render();
   }
 
@@ -262,6 +279,20 @@
     }
 
     const position = getBubblePosition(state.rect);
+
+    if (state.mode === "launcher") {
+      const html = `
+        <div class="ef-shell ef-shell--trigger" style="left:${position.left}px; top:${position.top}px;">
+          <button class="ef-trigger" type="button" data-action="explain" aria-label="Explain selected text">
+            <span class="ef-trigger-icon" aria-hidden="true">💡</span>
+          </button>
+        </div>
+      `;
+
+      layer.innerHTML = html;
+      return;
+    }
+
     const body = renderBody();
 
     const html = `
@@ -396,6 +427,15 @@
         left: VIEWPORT_MARGIN,
         top: VIEWPORT_MARGIN
       };
+    }
+
+    if (state.mode === "launcher") {
+      const preferredLeft = rect.right - 18;
+      const left = clamp(preferredLeft, VIEWPORT_MARGIN, viewportWidth - 56);
+      const preferredTop = rect.top - 44;
+      const top = clamp(preferredTop, VIEWPORT_MARGIN, viewportHeight - 56);
+
+      return { left, top };
     }
 
     const preferredLeft = rect.left + rect.width / 2 - PANEL_WIDTH / 2;
