@@ -96,20 +96,9 @@ function normalizeExplanation(payload) {
     ? payload.examples.map((example) => normalizeText(example)).filter(Boolean).slice(0, 4)
     : [];
 
-  const difficultWords = Array.isArray(payload.difficultWords)
-    ? payload.difficultWords
-        .map((item) => ({
-          word: normalizeText(item && item.word),
-          meaning: normalizeText(item && item.meaning)
-        }))
-        .filter((item) => item.word && item.meaning)
-        .slice(0, 8)
-    : [];
-
   return {
     simplifiedText,
     examples,
-    difficultWords,
     source: normalizeText(payload.source) || "proxy"
   };
 }

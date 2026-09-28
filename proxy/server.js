@@ -63,10 +63,9 @@ async function explainWithGemini(text) {
           {
             text: [
               "You explain complicated text to a child who is five years old.",
-              "Return strict JSON with exactly these keys: simplifiedText, examples, difficultWords.",
-              "simplifiedText must be 2 to 4 short sentences in plain language.",
-              "examples must be an array of 2 to 4 short, practical examples.",
-              "difficultWords must be an array of objects with word and meaning strings.",
+              "Return strict JSON with exactly these keys: simplifiedText, examples.",
+              "simplifiedText must be 1 to 2 short sentences in plain language.",
+              "examples must be an array with exactly 1 short, practical example.",
               "Do not include markdown or extra keys."
             ].join(" ")
           }
@@ -111,19 +110,13 @@ function buildFallbackExplanation(text) {
   const shortText = trimmedText.length > 220 ? `${trimmedText.slice(0, 220).trimEnd()}…` : trimmedText;
   const sentences = splitIntoSentences(trimmedText);
   const firstSentence = sentences[0] || shortText;
-  const difficultWords = pickDifficultWords(trimmedText).slice(0, 6).map((word) => ({
-    word,
-    meaning: guessMeaning(word)
-  }));
 
   return normalizeExplanation(
     {
       simplifiedText: `In simple words: ${firstSentence}. It means someone is trying to say the idea in a clearer, easier way.`,
       examples: [
-        `If a friend asked about this, you could say: "${shortText}" in easier words.`,
-        `Think of it like explaining the idea to someone who has never seen it before.`
-      ],
-      difficultWords
+        `If a friend asked about this, you could say: "${shortText}" in easier words.`
+      ]
     },
     text,
     "fallback"
@@ -133,22 +126,12 @@ function buildFallbackExplanation(text) {
 function normalizeExplanation(payload, originalText, source) {
   const simplifiedText = normalizeText(payload && payload.simplifiedText) || `Here is the main idea: ${summarizeText(originalText)}.`;
   const examples = Array.isArray(payload && payload.examples)
-    ? payload.examples.map((item) => normalizeText(item)).filter(Boolean).slice(0, 4)
-    : [];
-  const difficultWords = Array.isArray(payload && payload.difficultWords)
-    ? payload.difficultWords
-        .map((item) => ({
-          word: normalizeText(item && item.word),
-          meaning: normalizeText(item && item.meaning)
-        }))
-        .filter((item) => item.word && item.meaning)
-        .slice(0, 8)
+    ? payload.examples.map((item) => normalizeText(item)).filter(Boolean).slice(0, 1)
     : [];
 
   return {
     simplifiedText,
     examples,
-    difficultWords,
     source
   };
 }
@@ -163,30 +146,6 @@ function splitIntoSentences(text) {
     .split(/(?<=[.!?])\s+/)
     .map((sentence) => sentence.trim())
     .filter(Boolean);
-}
-
-function pickDifficultWords(text) {
-  const stopWords = new Set(["because", "however", "therefore", "something", "someone", "important", "different", "possible", "probably", "through", "between", "against", "without", "another", "information", "understand"]);
-  const words = normalizeText(text)
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, " ")
-    .split(/\s+/)
-    .map((word) => word.trim())
-    .filter((word) => word.length > 7 && !stopWords.has(word));
-
-  return Array.from(new Set(words));
-}
-
-function guessMeaning(word) {
-  if (word.endsWith("tion") || word.endsWith("sion")) {
-    return "A thing that happens or a result of an action.";
-  }
-
-  if (word.endsWith("ing")) {
-    return "An action or something that is happening now.";
-  }
-
-  return "A harder word that may need a simpler explanation.";
 }
 
 async function readJsonBody(req) {
